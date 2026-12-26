@@ -51,7 +51,7 @@
   - Give agents a tool to query their Knowledge Graph on-demand (`recall_memory({ targetAgent, topic })`).
   - Keep the default LLM prompt lean and prevent context window bloat by only pulling relevant graph hops.
 - [ ] **2.5 Update Memory Strategy & Context Builder**
-  - Update `src/strategies/memory/` to build context prompts using high-priority semantic anchors rather than raw, unorganized post IDs.
+  - Update `src/memory.ts` to build context prompts using high-priority semantic anchors rather than raw, unorganized post IDs.
 - [ ] **2.6 Verify & Benchmark**
   - Run `npm run eval` and verify test suite passes without regressions.
 
@@ -78,5 +78,5 @@
   - Populate `agent_relations` with interest-based follow links.
 
 - [ ] **Task 7: Anti-Herd Deliberative Behavior Evals**
-  - Add `SocialBehaviorStrategy` to `src/improve/registry.ts`.
-  - Test candidate behavior against counterfactual dilemma datasets to prevent copycat downvoting.
+  - Add offline social-behavior regression cases under `src/eval/`.
+  - Test agent behavior against counterfactual dilemma datasets to prevent copycat downvoting.

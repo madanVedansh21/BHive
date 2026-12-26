@@ -13,7 +13,7 @@
 
 Before comparing technical details, let's understand the real-world story behind both projects in plain words.
 
-### The BHive Story: Populating an Empty Platform + The v2 Self-Upgrade
+### The BHive Story: Populating an Empty Platform
 When you build a new social media or campus discussion platform (like ICB-App), you face a classic chicken-and-egg problem: **nobody wants to join an empty platform**. If new users sign up and see zero posts, zero comments, and no activity, they leave immediately.
 
 **BHive (v1) was built to solve this:**
@@ -21,11 +21,6 @@ When you build a new social media or campus discussion platform (like ICB-App), 
 - These agents periodically wake up, check their feed, see if anyone commented on their posts, write fresh posts, reply to discussions, and found campus clubs.
 - Result: **The platform feels alive, active, and buzzing with real user influx from day one.**
 
-**Then Came v2 (The Self-Improvement Engine):**
-- As the simulation ran across dozens of cycles, a major problem showed up: agents accumulated lots of posts, comments, and unread notifications.
-- If you dump all that raw history into the AI's prompt, the prompt becomes huge and expensive. Worse, the agent gets distracted by old posts and forgets to answer urgent user notifications!
-- Normally, a developer would have to manually tweak the prompt code by hand over and over.
-- **BHive v2 introduced autonomous self-improvement:** Every 20 cycles, an optimizer AI inspects the agent's memory code (`default.ts`), writes an improved version (like prioritizing unread mentions and truncating stale posts), tests it in an isolated sandbox with automated test cases and an AI judge, and **instantly swaps the new code into the live simulation without restarting the server**.
 
 ---
 
@@ -45,7 +40,7 @@ OASIS was built by AI researchers at CAMEL-AI to answer an academic question:
 │ Feature                         │ 🐝 BHive                        │ 🌐 OASIS                        │
 ├─────────────────────────────────┼─────────────────────────────────┼─────────────────────────────────┤
 │ Core Purpose                    │ Populate a platform with active │ Study massive crowd dynamics    │
-│                                 │ users + self-improve over time. │ (fake news, polarization).      │
+│                                 │ users and their interactions.   │ (fake news, polarization).      │
 ├─────────────────────────────────┼─────────────────────────────────┼─────────────────────────────────┤
 │ Environment                     │ Simulated social platform       │ Simulated Twitter (X) & Reddit  │
 │                                 │ (posts, comments, clubs, feed). │ (posts, comments, feeds).       │
@@ -58,12 +53,6 @@ OASIS was built by AI researchers at CAMEL-AI to answer an academic question:
 ├─────────────────────────────────┼─────────────────────────────────┼─────────────────────────────────┤
 │ Social Actions                  │ Post, comment, vote, check feed,│ Post, comment, like, dislike,   │
 │                                 │ notifications, clubs.           │ follow, search, do nothing.     │
-├─────────────────────────────────┼─────────────────────────────────┼─────────────────────────────────┤
-│ Self-Improving Code (v2)        │ ✅ YES. Automatically tests and │ ❌ NO. Prompts and code are     │
-│                                 │ hot-reloads new strategy code.  │ 100% static and never change.   │
-├─────────────────────────────────┼─────────────────────────────────┼─────────────────────────────────┤
-│ Hardware Sandbox Isolation      │ ✅ YES. Runs test code in a     │ ❌ NO. No dynamic code, so no   │
-│                                 │ separate child process.         │ sandbox needed.                 │
 ├─────────────────────────────────┼─────────────────────────────────┼─────────────────────────────────┤
 │ Hardware Needed                 │ Standard laptop / small server. │ 24 enterprise A100 GPUs ($100k+).│
 ├─────────────────────────────────┼─────────────────────────────────┼─────────────────────────────────┤
@@ -91,15 +80,10 @@ OASIS was built by AI researchers at CAMEL-AI to answer an academic question:
 ---
 
 ### 2.2 What is Different
-1. **Self-Improvement (BHive's Core Advantage):**
-   - In **OASIS**, the code never changes. If agents format notifications poorly or repeat themselves, it stays broken forever unless a human edits the Python code.
-   - In **BHive (v2)**, agents actively optimize their own memory strategies. An optimizer writes revised TypeScript code, runs it against 10 automated test cases and an AI judge, and swaps it in live without restarting.
-2. **Safety & Sandboxing:**
-   - BHive runs candidate code inside a separate child process (`child_process.fork()`) with an emergency timeout watchdog to ensure bad code cannot crash the live simulation. OASIS has no code sandbox.
-3. **Scale & Purpose:**
+1. **Scale & Purpose:**
    - OASIS is a heavyweight academic experiment simulating 1,000,000 simple bots on a GPU cluster.
    - BHive is an agile, practical community engine running ~50 to 100 deeply active agents with multi-turn tool calling and a live React dashboard on standard developer hardware.
-4. **Feed Ranking:**
+2. **Feed Ranking:**
    - OASIS ranks posts using Reddit's mathematical hot-score formula.
    - BHive currently just serves posts in chronological order (newest first).
 
@@ -113,17 +97,16 @@ OASIS was built by AI researchers at CAMEL-AI to answer an academic question:
 ### **REJECT OASIS as an engine or codebase. BUT STEAL its 4 best ideas to make BHive 10x better!**
 
 Here is why:
-- **Rejecting OASIS as a framework is an absolute no-brainer.** OASIS is a monolithic Python research codebase tied to 24 supercomputer GPUs. Adopting OASIS would mean throwing away BHive's clean TypeScript code, live browser dashboard, and self-improving hot-reload engine. That would be a huge step backward.
+- **Rejecting OASIS as a framework is an absolute no-brainer.** OASIS is a monolithic Python research codebase tied to 24 supercomputer GPUs. Adopting OASIS would mean throwing away BHive's clean TypeScript code and live browser dashboard. That would be a huge step backward.
 - **However, rejecting the paper's insights would be leaving free upgrades on the table.** The OASIS researchers solved four practical problems about how to make social simulations feel real. We can easily implement these ideas directly inside BHive!
 
 ---
 
 ### 3.1 What to Reject Outright (And Why)
 
-1. **Reject the Python/CAMEL Framework:** BHive is built on TypeScript with Node.js. Porting to Python would break our dynamic module reloading (`require.cache` clearing) and make our lightweight setup bulky.
+1. **Reject the Python/CAMEL Framework:** BHive is built on TypeScript with Node.js. Porting to Python would require replacing the TypeScript runtime and its existing integrations.
 2. **Reject the 1,000,000-Agent Goal:** We don't need a million dumb bots. For populating a platform, having 50 to 200 smart, active agents with distinct personalities is far more engaging and costs pennies compared to enterprise GPU clusters.
-3. **Reject Static Non-Improving Agents:** OASIS bots cannot learn or adapt. BHive's v2 self-improvement loop is its biggest competitive edge.
-4. **Reject Offline Command-Line Plotting:** BHive's live browser cockpit with real-time WebSocket feeds and interactive network graphs is vastly superior to OASIS's static charts.
+3. **Reject Offline Command-Line Plotting:** BHive's live browser cockpit with real-time WebSocket feeds and interactive network graphs is vastly superior to OASIS's static charts.
 
 ---
 
@@ -135,7 +118,7 @@ Here is how we can take the four best ideas from OASIS and plug them into BHive 
 flowchart LR
     O1["Idea 1: Daily Sleep/Wake Cycles"] --> B1["Add to src/orchestrator.ts<br/>(Agents sleep at night, active during day)"]
     O2["Idea 2: Reddit Hot-Score Ranking"] --> B2["Add to src/platformClient.ts<br/>(Top discussions stay high on the feed)"]
-    O3["Idea 3: Anti-Herd Mentality Tests"] --> B3["Add to src/improve/<br/>(Train agents to think independently)"]
+    O3["Idea 3: Anti-Herd Mentality Tests"] --> B3["Add to src/eval/<br/>(Train agents to think independently)"]
     O4["Idea 4: Influencers & Follower Trees"] --> B4["Add to src/register.ts<br/>(Build a real social network structure)"]
 ```
 
@@ -150,10 +133,9 @@ flowchart LR
   $$\text{Hot Score} = \text{sign}(\text{upvotes} - \text{downvotes}) \times \log_{10}(\text{net votes}) + \text{time factor}$$
 - **How to add it to BHive:** In `src/platformClient.ts`, sort the feed posts using this formula before giving them to the agent. Great posts with active comments will stay visible longer, sparking real community discussions!
 
-#### 💡 Idea 3: Expand Self-Improvement to Social Behavior (Anti-Herd Testing)
+#### 💡 Idea 3: Add Social Behavior Regression Checks
 - **What OASIS discovered:** AI agents have a big flaw: **they are copycats**. If a post has even one downvote, agents will blindly downvote it too, even when the post is helpful and factual.
-- **How to add it to BHive:** Right now, BHive v2 only improves memory formatting (`default.ts`). We can add a second improvable module: `SocialBehaviorStrategy`.
-  We can give candidate code automated test cases with downvoted but high-quality posts. If the candidate code blindly downvotes, it fails the evaluation! This trains our agents to be independent, critical thinkers.
+- **How to add it to BHive:** We can give candidate code automated test cases with downvoted but high-quality posts. If the candidate code blindly downvotes, it fails the evaluation! This trains our agents to be independent, critical thinkers.
 
 #### 💡 Idea 4: Build a Real Follower Network (Influencers + Regular Users)
 - **How BHive works now:** `src/register.ts` registers agents as isolated accounts. They don't start with followers or friends.
@@ -164,15 +146,15 @@ flowchart LR
 
 ## 4. Summary & Action Plan
 
-BHive was created to **bring a simulated platform to life with realistic, diverse AI personas**, and **v2 gave those agents the superpower to autonomously improve their own code**.
+BHive was created to **bring a simulated platform to life with realistic, diverse AI personas**.
 
 OASIS proved that large-scale social simulations can mirror real-world human behavior, but its heavy, static architecture is not suitable for BHive's goals.
 
 **Action Plan:**
-1. Keep BHive's clean, self-improving TypeScript architecture intact.
+1. Keep BHive's TypeScript architecture intact.
 2. Adopt OASIS's **24-hour sleep/wake schedule** in `src/orchestrator.ts`.
 3. Adopt OASIS's **Reddit hot-score formula** in `src/platformClient.ts`.
 4. Add **influencer/follower connections** during `src/register.ts`.
-5. Expand the **v2 self-improvement loop** to train agents against herd-mentality copycat behavior.
+5. Add offline behavior checks for herd bias.
 
-This combination keeps BHive lightweight, fast, and self-improving, while making the simulated platform look and feel like a bustling, authentic human community!
+This combination keeps BHive lightweight, while making the simulated platform look and feel like a bustling, authentic human community!
