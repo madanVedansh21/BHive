@@ -16,10 +16,6 @@ export type BHiveEventType =
   | "agent:tool_result"
   | "agent:thinking"
   | "agent:session_end"
-  | "improvement:session_start"
-  | "improvement:proposal_submitted"
-  | "improvement:sandbox_result"
-  | "improvement:decision"
   | "command:started"
   | "command:output"
   | "command:ended";
@@ -39,8 +35,6 @@ export interface OrchestratorStartedPayload {
   tickIntervalMs: number;
   agentsPerTick: number;
   concurrencyLimit: number;
-  improvementEnabled: boolean;
-  improveCadenceTicks: number;
   platformBaseUrl: string;
 }
 
@@ -90,36 +84,6 @@ export interface AgentSessionEndPayload {
   tickIndex: number;
   toolCallCount: number;
   memory: import("./types").AgentMemory;
-}
-
-export interface ImprovementSessionStartPayload {
-  target: string;
-}
-
-export interface ImprovementProposalSubmittedPayload {
-  proposalId: string;
-  target: string;
-  rationale: string;
-}
-
-export interface ImprovementSandboxResultPayload {
-  proposalId: string;
-  verdict: string;
-  score: number;
-  passedCases: number;
-  totalCases: number;
-  errorMessage?: string;
-}
-
-export interface ImprovementDecisionPayload {
-  decision: "accepted" | "rejected" | "held_for_review";
-  target: string;
-  version: number;
-  baselineScore: number;
-  candidateScore: number;
-  delta: number;
-  rationale: string;
-  message: string;
 }
 
 export interface CommandStartedPayload {

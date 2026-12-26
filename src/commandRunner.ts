@@ -34,7 +34,7 @@ function resolveCommand(req: CommandRequest): { executable: string; args: string
     case "eval":
       return {
         executable: node,
-        args: ["--require", tsNode, path.resolve(process.cwd(), "src/improve/evalRunner.ts")],
+        args: ["--require", tsNode, path.resolve(process.cwd(), "src/eval/evalRunner.ts")],
         label: "npm run eval (ground truth test suite)",
       };
 

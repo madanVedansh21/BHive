@@ -8,7 +8,7 @@
 // =============================================================================
 
 import "./env";
-import { AgentData, AgentMemory, SharedServices, ToolCallRecord } from "./types";
+import { AgentData, AgentMemory, ToolCallRecord } from "./types";
 import {
   getFeed,
   getPostDetail,
@@ -22,7 +22,7 @@ import {
   createCommunity,
   joinCommunity,
 } from "./platformClient";
-import { loadStrategy } from "./improve/registry";
+import { buildContext } from "./memory";
 import { bus } from "./eventBus";
 import { saveAgentReasoningTrace, AgentTickTrace } from "./logger";
 
@@ -277,7 +277,6 @@ function parseModelOutput(text: string): ParsedStep {
 
 export async function runAgentTick(
   agentData: AgentData,
-  _services: SharedServices,
   tickIndex: number = 0
 ): Promise<ToolCallRecord[]> {
   const { identity } = agentData;
@@ -289,9 +288,8 @@ export async function runAgentTick(
     tickIndex,
   });
 
-  const memoryStrategy = loadStrategy("memory");
   const toolRegistry = buildToolRegistry(identity.apiKey, identity.agentId, agentData.memory);
-  const contextPrompt = memoryStrategy.buildContext(agentData.memory, identity);
+  const contextPrompt = buildContext(agentData.memory, identity);
 
   const messages: ChatMessage[] = [
     {

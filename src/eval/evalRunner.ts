@@ -1,25 +1,10 @@
-// =============================================================================
-// src/improve/evalRunner.ts — Deterministic offline eval harness.
-//
-// Usage:
-//   npm run eval
-//
-// What it does:
-//   1. Loads ground-truth cases from src/improve/dataset/memory.v0.jsonl
-//   2. Runs each case against the live strategy in src/strategies/memory/default.ts
-//   3. Scores each assertion (0 or 1)
-//   4. Prints a report and saves the score to improvement/state/memory.json
-//
-// This is the gatekeeper — no proposed change is accepted unless it beats
-// the baseline score recorded here.
-// =============================================================================
+// Offline regression checks for memory context and updates.
 
 import * as fs from "fs";
 import * as path from "path";
 import * as readline from "readline";
-import { loadStrategy } from "./registry";
 import { AgentMemory, AgentIdentity } from "../types";
-import { TickMemoryPatch } from "./types";
+import { applyTickToMemory, buildContext, TickMemoryPatch } from "../memory";
 
 // ---------------------------------------------------------------------------
 // Dataset types
@@ -203,22 +188,19 @@ function runAssertion(
 // ---------------------------------------------------------------------------
 
 function runCase(evalCase: EvalCase): CaseResult {
-  const strategy = loadStrategy("memory");
   let patch: TickMemoryPatch | null = null;
   let contextOutput: string | null = null;
 
   try {
     if (evalCase.type === "applyTick") {
-      const records = (evalCase.input.toolCallRecords ?? []) as Parameters<
-        typeof strategy.applyTickToMemory
-      >[1];
+      const records = evalCase.input.toolCallRecords ?? [];
       // Deep clone memory so strategy can mutate it freely
       const memoryCopy: AgentMemory = JSON.parse(JSON.stringify(evalCase.input.memory));
-      patch = strategy.applyTickToMemory(memoryCopy, records);
+      patch = applyTickToMemory(memoryCopy, records);
     } else if (evalCase.type === "buildContext") {
       const identity = evalCase.input.identity!;
       const memoryCopy: AgentMemory = JSON.parse(JSON.stringify(evalCase.input.memory));
-      contextOutput = strategy.buildContext(memoryCopy, identity);
+      contextOutput = buildContext(memoryCopy, identity);
     }
   } catch (err: unknown) {
     const msg = err instanceof Error ? err.message : String(err);
@@ -228,7 +210,7 @@ function runCase(evalCase: EvalCase): CaseResult {
       pass: false,
       score: 0,
       assertions: [],
-      error: `Strategy threw: ${msg}`,
+      error: `Memory function threw: ${msg}`,
     };
   }
 
@@ -280,11 +262,9 @@ export async function runEval(datasetPath: string): Promise<EvalRunResult> {
 
 async function main() {
   const datasetPath = path.resolve(__dirname, "dataset", "memory.v0.jsonl");
-  const stateDir = path.resolve(process.cwd(), "improvement", "state");
-  const statePath = path.join(stateDir, "memory.json");
 
   console.log("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━");
-  console.log("  BHive v2 — Memory Strategy Eval Runner");
+  console.log("  BHive Memory Regression Checks");
   console.log("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━");
   console.log(`  Dataset : ${datasetPath}`);
   console.log("");
@@ -313,35 +293,9 @@ async function main() {
   console.log(`  Failed  : ${result.failedCases}`);
   console.log("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━");
 
-  // Load previous baseline for comparison
-  if (fs.existsSync(statePath)) {
-    const prev = JSON.parse(fs.readFileSync(statePath, "utf-8"));
-    const delta = result.score - prev.baseline;
-    const sign = delta >= 0 ? "+" : "";
-    console.log(`  vs baseline v${prev.version}: ${sign}${(delta * 100).toFixed(1)}%`);
+  if (result.totalCases === 0 || result.failedCases > 0) {
+    process.exitCode = 1;
   }
-  console.log("");
-
-  // Save/update state file
-  if (!fs.existsSync(stateDir)) {
-    fs.mkdirSync(stateDir, { recursive: true });
-  }
-
-  const existingState = fs.existsSync(statePath)
-    ? JSON.parse(fs.readFileSync(statePath, "utf-8"))
-    : null;
-
-  const newState = {
-    target: "memory",
-    version: existingState?.version ?? 1,
-    baseline: result.score,
-    samples: result.totalCases,
-    updatedAt: result.ranAt,
-  };
-
-  fs.writeFileSync(statePath, JSON.stringify(newState, null, 2), "utf-8");
-  console.log(`  State saved → ${statePath}`);
-  console.log("");
 }
 
 if (require.main === module) {

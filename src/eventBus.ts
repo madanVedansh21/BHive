@@ -6,7 +6,7 @@
 //   bus.publish("agent:wakeup", { agentId, name, tickIndex });
 //
 // The WS server subscribes to "bhive" events and fans them out to clients.
-// All orchestrator / agentSession / improve pipeline code emits here.
+// The orchestrator, agent sessions, and command runner publish here.
 // =============================================================================
 
 import { EventEmitter } from "events";
