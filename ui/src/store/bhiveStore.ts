@@ -4,7 +4,6 @@ import { BHiveEvent, AgentSnapshot, Panel, InteractionEdge, CommandLogEntry } fr
 interface OrchestratorConfig {
   tickIntervalMs: number
   agentsPerTick: number
-  improvementEnabled: boolean
   platformBaseUrl: string
 }
 
@@ -13,16 +12,6 @@ interface TickRecord {
   durationMs: number
   agentCount: number
   ts: string
-}
-
-interface ImprovementHistory {
-  timestamp: string
-  decision: string
-  version: number
-  baseline: number
-  candidate?: number
-  delta?: number
-  rationale: string
 }
 
 interface ThinkingEntry {
@@ -65,12 +54,6 @@ interface BHiveState {
   selectedAgentId: string | null
   setSelectedAgentId: (id: string | null) => void
   thinkingMap: Record<string, ThinkingEntry> // keyed by agentId
-
-  // Improvement
-  improvementActive: boolean
-  improvementHistory: ImprovementHistory[]
-  setImprovementHistory: (h: ImprovementHistory[]) => void
-  lastDecision: BHiveEvent | null
 
   // Interaction graph
   interactions: InteractionEdge[]
@@ -122,11 +105,6 @@ export const useBHiveStore = create<BHiveState>((set, get) => ({
   selectedAgentId: null,
   setSelectedAgentId: (id) => set({ selectedAgentId: id }),
   thinkingMap: {},
-
-  improvementActive: false,
-  improvementHistory: [],
-  setImprovementHistory: (h) => set({ improvementHistory: h }),
-  lastDecision: null,
 
   interactions: [],
 
@@ -260,11 +238,6 @@ export const useBHiveStore = create<BHiveState>((set, get) => ({
             thinkingMap[p.agentId] = { ...thinkingMap[p.agentId], ended: true }
           }
           return { events, thinkingMap }
-        }
-        case 'improvement:session_start':
-          return { events, improvementActive: true }
-        case 'improvement:decision': {
-          return { events, improvementActive: false, lastDecision: event }
         }
         case 'command:started': {
           const p = event.payload as { commandId: string; cmd: string; label: string; startedAt: string }

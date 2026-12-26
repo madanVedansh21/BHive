@@ -4,8 +4,6 @@ import { useBHiveStore } from '../store/bhiveStore'
 const PRESETS = [
   { label: '🧪 Run Eval', cmd: 'eval', desc: 'Deterministic 10-case ground truth test harness' },
   { label: '👥 Register 5', cmd: 'register', args: ['5'], desc: 'Register 5 new personas on platform' },
-  { label: '🧠 Run Improve', cmd: 'improve', desc: 'Autonomous introspection & self-refinement cycle' },
-  { label: '↩ Rollback', cmd: 'rollback', args: ['memory'], desc: 'Revert memory strategy to previous version' },
 ]
 
 export function TerminalConsole({ defaultOpen = false }: { defaultOpen?: boolean }) {
@@ -43,7 +41,7 @@ export function TerminalConsole({ defaultOpen = false }: { defaultOpen?: boolean
     const trimmed = inputVal.trim()
     if (!trimmed) return
 
-    // Quick parse: if user typed "eval", "register", "improve", etc.
+    // Quick parse: for the built-in eval and register commands.
     const parts = trimmed.split(/\s+/)
     const first = parts[0].toLowerCase()
 
@@ -51,10 +49,6 @@ export function TerminalConsole({ defaultOpen = false }: { defaultOpen?: boolean
       executeCommand('eval')
     } else if (first === 'register') {
       executeCommand('register', parts.slice(1))
-    } else if (first === 'improve') {
-      executeCommand('improve')
-    } else if (first === 'rollback') {
-      executeCommand('rollback', parts.slice(1))
     } else {
       executeCommand('custom', [], trimmed)
     }
@@ -197,7 +191,7 @@ export function TerminalConsole({ defaultOpen = false }: { defaultOpen?: boolean
               type="text"
               value={inputVal}
               onChange={(e) => setInputVal(e.target.value)}
-              placeholder="type command (e.g. eval, register 5, improve, rollback, npm run build)…"
+              placeholder="type command (e.g. eval, register 5, npm run build)…"
               disabled={!connected || !!activeCommandId}
               className="flex-1 bg-transparent text-zinc-200 placeholder:text-zinc-600 focus:outline-none text-xs"
             />

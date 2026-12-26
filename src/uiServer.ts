@@ -21,9 +21,6 @@ import { WebSocketServer, WebSocket } from "ws";
 import { bus } from "./eventBus";
 import { BHiveEvent, UICommand } from "./uiTypes";
 import { listAgentIds, loadAgent } from "./agentStore";
-import { getState } from "./improve/promoter";
-import { rollbackStrategy } from "./improve/promoter";
-import { runImprovementCycle } from "./improve/improveSession";
 import { executeCommand, killCommand, getActiveCommands } from "./commandRunner";
 import { initLogger, getRecentEvents, getRecentReasoning } from "./logger";
 
@@ -119,25 +116,6 @@ export async function startUIServer(): Promise<void> {
     res.json(buildAgentsSnapshot());
   });
 
-  // REST: improvement state
-  app.get("/api/improvement/:target", (req, res) => {
-    try {
-      const state = getState(req.params.target as "memory");
-      res.json(state);
-    } catch (err) {
-      res.status(400).json({ error: String(err) });
-    }
-  });
-
-  // REST: improvement history
-  app.get("/api/improvement/:target/history", (req, res) => {
-    const histPath = path.resolve(process.cwd(), "improvement", "history.jsonl");
-    if (!fs.existsSync(histPath)) return res.json([]);
-    const lines = fs.readFileSync(histPath, "utf-8").trim().split("\n").filter(Boolean);
-    const entries = lines.map((l) => { try { return JSON.parse(l); } catch { return null; } }).filter(Boolean);
-    res.json(entries.reverse()); // newest first
-  });
-
   // REST: active commands
   app.get("/api/commands/active", (_req, res) => {
     res.json(getActiveCommands());
@@ -203,19 +181,6 @@ export async function startUIServer(): Promise<void> {
         case "orchestrator:resume":
           orchestratorPaused = false;
           bus.publish("orchestrator:resumed", {});
-          break;
-        case "improvement:trigger":
-          runImprovementCycle().catch((e) =>
-            console.error("[UI] Improvement cycle error:", e)
-          );
-          break;
-        case "improvement:rollback":
-          try {
-            const msg = rollbackStrategy(cmd.target as "memory");
-            console.log("[UI] Rollback:", msg);
-          } catch (e) {
-            console.error("[UI] Rollback error:", e);
-          }
           break;
         case "command:exec":
           try {

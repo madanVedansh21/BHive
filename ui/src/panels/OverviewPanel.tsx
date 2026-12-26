@@ -27,12 +27,6 @@ function formatEvent(event: BHiveEvent): string {
       const p = event.payload as { name: string; toolName: string; isError: boolean }
       return `${p.name} ${p.isError ? '✗' : '✓'} ${p.toolName}`
     }
-    case 'improvement:session_start':
-      return '⚡ improvement session started'
-    case 'improvement:decision': {
-      const p = event.payload as { decision: string; version: number }
-      return `⚡ improvement ${p.decision} — v${p.version}`
-    }
     default:
       return event.type
   }
@@ -42,7 +36,6 @@ function eventColor(type: string): string {
   if (type.startsWith('orchestrator:')) return 'text-zinc-400'
   if (type.startsWith('agent:tool_result')) return 'text-emerald-400'
   if (type.includes('error') || type.includes('CRASH')) return 'text-red-400'
-  if (type.startsWith('improvement:')) return 'text-amber-400'
   return 'text-zinc-400'
 }
 
@@ -53,7 +46,6 @@ export function OverviewPanel() {
   const events = useBHiveStore((s) => s.events)
   const config = useBHiveStore((s) => s.config)
   const paused = useBHiveStore((s) => s.paused)
-  const improvementActive = useBHiveStore((s) => s.improvementActive)
 
   const recentEvents = [...events].reverse().slice(0, 12)
 
@@ -65,17 +57,13 @@ export function OverviewPanel() {
   return (
     <div className="h-full overflow-y-auto p-4 space-y-4">
       {/* Stat cards */}
-      <div className="grid grid-cols-4 gap-3">
+      <div className="grid grid-cols-3 gap-3">
         <StatCard label="Agents" value={agents.length} />
         <StatCard label="Tick" value={`#${tickIndex}`} />
         <StatCard
           label="Orchestrator"
           value={paused ? 'paused' : 'running'}
           sub={config ? `${config.tickIntervalMs / 1000}s interval` : undefined}
-        />
-        <StatCard
-          label="Improvement"
-          value={improvementActive ? '● active' : config?.improvementEnabled ? 'on cadence' : 'off'}
         />
       </div>
 

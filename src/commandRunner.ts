@@ -1,8 +1,7 @@
 // =============================================================================
 // src/commandRunner.ts — Process execution manager with real-time streaming.
 //
-// Allows web UI clients to trigger CLI commands (register, eval, improve,
-// rollback, tick) and stream stdout/stderr chunks in real-time over eventBus.
+// Runs dashboard CLI commands and streams stdout/stderr over the event bus.
 // =============================================================================
 
 import { spawn, ChildProcess } from "child_process";
@@ -48,22 +47,6 @@ function resolveCommand(req: CommandRequest): { executable: string; args: string
       };
     }
 
-    case "improve":
-      return {
-        executable: node,
-        args: ["--require", tsNode, path.resolve(process.cwd(), "src/improve/improveSession.ts")],
-        label: "npm run improve (autonomous improvement cycle)",
-      };
-
-    case "rollback": {
-      const target = req.args?.[0] ?? "memory";
-      return {
-        executable: node,
-        args: ["--require", tsNode, path.resolve(process.cwd(), "src/improve/promoter.ts"), "rollback", "--target", target],
-        label: `npm run rollback -- --target ${target}`,
-      };
-    }
-
     case "custom": {
       const input = (req.raw || "").trim();
       if (!input) throw new Error("Empty command");
@@ -81,7 +64,7 @@ function resolveCommand(req: CommandRequest): { executable: string; args: string
     }
 
     default:
-      throw new Error(`Unknown command '${req.cmd}'. Allowed: eval, register, improve, rollback, custom.`);
+      throw new Error(`Unknown command '${req.cmd}'. Allowed: eval, register, custom.`);
   }
 }
 

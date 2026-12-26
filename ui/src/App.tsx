@@ -7,7 +7,6 @@ import { OverviewPanel } from './panels/OverviewPanel'
 import { AgentsPanel } from './panels/AgentsPanel'
 import { ActivityFeed } from './panels/ActivityFeed'
 import { ThinkingPanel } from './panels/ThinkingPanel'
-import { ImprovementPanel } from './panels/ImprovementPanel'
 import { GraphPanel } from './panels/GraphPanel'
 
 export default function App() {
@@ -15,7 +14,6 @@ export default function App() {
   const theme = useBHiveStore((s) => s.theme)
   const activePanel = useBHiveStore((s) => s.activePanel)
   const setAgents = useBHiveStore((s) => s.setAgents)
-  const setImprovementHistory = useBHiveStore((s) => s.setImprovementHistory)
 
   // Apply theme class
   useEffect(() => {
@@ -29,10 +27,6 @@ export default function App() {
       .then((r) => r.json())
       .then(setAgents)
       .catch(() => {})
-
-    fetch('/api/improvement/memory/history')
-      .then((r) => r.json())
-      .then(setImprovementHistory)
       .catch(() => {})
   }, [])
 
@@ -46,7 +40,6 @@ export default function App() {
           {activePanel === 'agents' && <AgentsPanel />}
           {activePanel === 'activity' && <ActivityFeed />}
           {activePanel === 'thinking' && <ThinkingPanel />}
-          {activePanel === 'improvement' && <ImprovementPanel />}
           {activePanel === 'graph' && <GraphPanel />}
         </main>
       </div>
