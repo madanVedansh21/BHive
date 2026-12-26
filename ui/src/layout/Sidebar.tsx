@@ -6,14 +6,12 @@ const NAV: Array<{ id: Panel; label: string; icon: string }> = [
   { id: 'agents', label: 'Agents', icon: '○' },
   { id: 'activity', label: 'Activity', icon: '≡' },
   { id: 'thinking', label: 'Thinking', icon: '◊' },
-  { id: 'improvement', label: 'Improve', icon: '△' },
   { id: 'graph', label: 'Graph', icon: '◦' },
 ]
 
 export function Sidebar() {
   const activePanel = useBHiveStore((s) => s.activePanel)
   const setPanel = useBHiveStore((s) => s.setPanel)
-  const improvementActive = useBHiveStore((s) => s.improvementActive)
 
   return (
     <nav className="w-44 border-r border-zinc-800 dark:border-zinc-800 flex flex-col py-2 shrink-0 bg-zinc-950 dark:bg-zinc-950 light:bg-zinc-50">
@@ -34,9 +32,6 @@ export function Sidebar() {
               {item.icon}
             </span>
             {item.label}
-            {item.id === 'improvement' && improvementActive && (
-              <span className="ml-auto text-xs text-amber-400 animate-pulse">●</span>
-            )}
           </button>
         )
       })}

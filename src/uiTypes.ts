@@ -148,7 +148,5 @@ export interface CommandEndedPayload {
 export type UICommand =
   | { type: "orchestrator:pause" }
   | { type: "orchestrator:resume" }
-  | { type: "improvement:trigger"; target: string }
-  | { type: "improvement:rollback"; target: string }
   | { type: "command:exec"; commandId: string; cmd: string; args?: string[]; raw?: string }
   | { type: "command:kill"; commandId: string };

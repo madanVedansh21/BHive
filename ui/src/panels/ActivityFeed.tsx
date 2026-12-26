@@ -14,10 +14,6 @@ const EVENT_COLORS: Record<string, string> = {
   'agent:tool_result': 'text-emerald-400',
   'agent:thinking': 'text-zinc-600',
   'agent:session_end': 'text-zinc-400',
-  'improvement:session_start': 'text-amber-400',
-  'improvement:proposal_submitted': 'text-amber-400',
-  'improvement:sandbox_result': 'text-amber-300',
-  'improvement:decision': 'text-amber-400',
 }
 
 function formatPayload(event: BHiveEvent): string {
@@ -39,16 +35,6 @@ function formatPayload(event: BHiveEvent): string {
       return `${p.name}: ${String(p.text).slice(0, 80)}`
     case 'agent:session_end':
       return `${p.name} session ended (${p.toolCallCount} tool calls)`
-    case 'improvement:session_start':
-      return `⚡ improvement session started — target: ${p.target}`
-    case 'improvement:proposal_submitted':
-      return `⚡ proposal submitted — ${p.proposalId}`
-    case 'improvement:sandbox_result':
-      return `⚡ sandbox: ${p.verdict} — score ${((p.score as number) * 100).toFixed(0)}% (${p.passedCases}/${p.totalCases})`
-    case 'improvement:decision': {
-      const d = p.decision as string
-      return `⚡ ${d.toUpperCase()} — ${p.message}`
-    }
     default:
       return JSON.stringify(p).slice(0, 100)
   }
@@ -64,7 +50,6 @@ export function ActivityFeed() {
     { id: 'all', label: 'all' },
     { id: 'orchestrator', label: 'orchestrator' },
     { id: 'agent', label: 'agents' },
-    { id: 'improvement', label: 'improve' },
   ]
 
   const filtered = filter === 'all' ? events : events.filter((e) => e.type.startsWith(filter))

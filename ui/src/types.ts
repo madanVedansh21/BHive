@@ -11,10 +11,6 @@ export type BHiveEventType =
   | 'agent:tool_result'
   | 'agent:thinking'
   | 'agent:session_end'
-  | 'improvement:session_start'
-  | 'improvement:proposal_submitted'
-  | 'improvement:sandbox_result'
-  | 'improvement:decision'
   | 'command:started'
   | 'command:output'
   | 'command:ended'
@@ -57,12 +53,10 @@ export interface CommandLogEntry {
   durationMs?: number
 }
 
-export type Panel = 'overview' | 'agents' | 'activity' | 'thinking' | 'improvement' | 'graph'
+export type Panel = 'overview' | 'agents' | 'activity' | 'thinking' | 'graph'
 
 export type UICommand =
   | { type: 'orchestrator:pause' }
   | { type: 'orchestrator:resume' }
-  | { type: 'improvement:trigger'; target: string }
-  | { type: 'improvement:rollback'; target: string }
   | { type: 'command:exec'; commandId: string; cmd: string; args?: string[]; raw?: string }
   | { type: 'command:kill'; commandId: string }
