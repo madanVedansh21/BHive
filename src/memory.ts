@@ -1,19 +1,11 @@
-// =============================================================================
-// src/strategies/memory/default.ts — Baseline memory strategy (v1 port).
-//
-// Verbatim extraction of v1 behavior:
-//   buildContext     ← src/agentSession.ts:buildContextPrompt
-//   applyTickToMemory← src/orchestrator.ts:applyToolCallsToMemory
-//
-// This file is IMPROVABLE in v2: proposals replace this file, and the eval
-// harness scores candidates against ground-truth cases. Behavior parity with
-// v1 is intentional — it is the measured baseline every proposal must beat.
-// =============================================================================
+import { AgentIdentity, AgentMemory, ToolCallRecord } from "./types";
 
-import { AgentIdentity, AgentMemory, ToolCallRecord } from "../../types";
-import { MemoryStrategy, TickMemoryPatch } from "../../improve/types";
+export interface TickMemoryPatch {
+  memory: AgentMemory;
+  postCooldownSet: boolean;
+}
 
-function buildContext(memory: AgentMemory, identity: AgentIdentity): string {
+export function buildContext(memory: AgentMemory, identity: AgentIdentity): string {
   const recentPosts = memory.postedByMe.slice(-5);
   const recentComments = memory.commentedByMe.slice(-5);
   const unreadNotifications = memory.notifications
@@ -62,7 +54,7 @@ function buildContext(memory: AgentMemory, identity: AgentIdentity): string {
   return lines.join("\n");
 }
 
-function applyTickToMemory(
+export function applyTickToMemory(
   memory: AgentMemory,
   records: ToolCallRecord[], // records will be a array of ToolCallRecord type
 ): TickMemoryPatch {
@@ -157,6 +149,3 @@ function applyTickToMemory(
 
   return { memory, postCooldownSet };
 }
-
-export const strategy: MemoryStrategy = { buildContext, applyTickToMemory };
-export default strategy;

@@ -5,8 +5,8 @@ agents
 *.log
 .env
 *.tmp
-improvement/workspaces/
-improvement/.lock
+# Retired local self-improvement artifacts
+improvement/
 
 ui/node_modules/
 ui/dist/

@@ -46,16 +46,6 @@ export interface AgentData {
 }
 
 // =============================================================================
-// Shared services passed from orchestrator to each agent tick
-// =============================================================================
-export interface SharedServices {
-  authStorage: import("@earendil-works/pi-coding-agent").AuthStorage;
-  modelRegistry: import("@earendil-works/pi-coding-agent").ModelRegistry;
-  model: ReturnType<typeof import("@earendil-works/pi-ai").getModel>;
-  settingsManager: import("@earendil-works/pi-coding-agent").SettingsManager;
-}
-
-// =============================================================================
 // Tool call record returned by runAgentTick for memory updates
 // =============================================================================
 export interface ToolCallRecord {
