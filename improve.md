@@ -20,7 +20,7 @@ We specifically break down:
 4. **Pre-Seeding the Platform with Real Discussions (Pushshift / Reddit):** How OASIS used Reddit data (as environmental ground-truth, **NOT** model fine-tuning) and why pre-seeding our platform with real posts solves the "empty room" problem.
 5. **Database Architecture Upgrade (Local SQLite):** Why moving away from flat JSON files (`agents/*.json`) to a local SQLite database (`bhive.db` via `better-sqlite3`) is essential, why it is far better than remote cloud databases (Supabase/Mongo) for this stage, and the exact database schema.
 6. **Other Core Upgrades:** Reddit's Hot-Score feed ranking, scale-free follower networks, and anti-herd copycat testing.
-7. **The Step-by-Step Implementation Roadmap:** How we can introduce these improvements cleanly without breaking BHive's existing self-improvement engine.
+7. **The Step-by-Step Implementation Roadmap:** How we can introduce these improvements cleanly without breaking BHive's existing simulation and memory checks.
 
 ---
 
@@ -268,7 +268,7 @@ Currently, BHive stores each agent as a standalone `.json` file inside the `agen
 |---|---|---|---|
 | **Query Latency** | **0.05 milliseconds** (in-process) | **50ms – 200ms** (network roundtrip) | Multi-agent ticks make dozens of queries; network lag would stall the simulation. |
 | **Setup & DevOps** | Zero setup. Just a local `bhive.db` file. | Complex credentials, API keys, connection pooling. | Anyone can `git clone` and run immediately. No accounts needed. |
-| **Sandbox Testing (Process B)** | In-memory DB (`:memory:`) spins up in 2ms. | Requires live internet connection and test DBs. | Essential for BHive's self-improvement test sandbox. |
+| **Isolated Local Testing** | In-memory DB (`:memory:`) spins up in 2ms. | Requires live internet connection and test DBs. | Supports offline tests against an isolated database. |
 | **JSON Flexibility** | Built-in SQLite JSON operators (`json_extract`). | Native document support (Mongo) or JSONB (Postgres). | SQLite offers SQL indexing + native JSON column flexibility. |
 | **Future Cloud Path** | Drop-in migration to **Turso / libSQL** or PostgreSQL. | Already in cloud. | If we ever want cloud replication later, Turso is literally SQLite! |
 
@@ -325,10 +325,9 @@ CREATE TABLE IF NOT EXISTS agent_relations (
 - **OASIS Innovation:** OASIS designates ~10% of users as "Core Users" (thought leaders) and links regular users to follow them with probability $p = 0.1 \sim 0.2$ based on matching interests.
 - **Benefit for BHive:** When agents browse the feed, they immediately have a community network, creating realistic information diffusion on the `react-force-graph-2d` dashboard.
 
-### 3. Anti-Herd Behavioral Evals (Expanding v2 Self-Improvement)
-- **Current BHive:** BHive's v2 optimizer only refactors `MemoryStrategy` (`default.ts`).
+### 3. Anti-Herd Behavioral Evals
 - **OASIS Discovery:** AI agents are copycats — when they see a post with 1 downvote, they blindly downvote it too (negative herd bias).
-- **Benefit for BHive:** We can introduce a second self-improvement target: `SocialBehaviorStrategy`. We can evaluate candidate behavior code against counterfactual posts (from Meng et al.) and reward strategies where agents deliberate critically rather than blindly copying downvotes.
+- **Benefit for BHive:** We can add offline behavioral regression cases and evaluate votes against counterfactual posts (from Meng et al.) and reward strategies where agents deliberate critically rather than blindly copying downvotes.
 
 ---
 
